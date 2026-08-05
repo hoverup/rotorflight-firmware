@@ -62,6 +62,8 @@ COMMON_SRC = \
             io/tramp_protocol.c \
             io/usb_cdc_hid.c \
             io/usb_msc.c \
+            msp/crsf_schema.c \
+            msp/crsf_schema_blob.c \
             msp/msp.c \
             msp/msp_box.c \
             msp/msp_serial.c \

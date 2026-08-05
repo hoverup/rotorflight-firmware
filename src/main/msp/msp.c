@@ -104,6 +104,7 @@
 #include "io/vtx_control.h"
 #include "io/vtx.h"
 
+#include "msp/crsf_schema.h"
 #include "msp/msp_box.h"
 #include "msp/msp_protocol.h"
 #include "msp/msp_protocol_v2_betaflight.h"
@@ -2156,6 +2157,15 @@ void mspGetOptionalIndexRange(sbuf_t *src, const range_t *range, range_t *value)
 static mspResult_e mspFcProcessOutCommandWithArg(mspDescriptor_t srcDesc, int16_t cmdMSP, sbuf_t *src, sbuf_t *dst, mspPostProcessFnPtr *mspPostProcessFn)
 {
     switch (cmdMSP) {
+    case MSP2_SCHEMA_HELLO:
+    case MSP2_SCHEMA_CHUNK:
+    case MSP2_SCHEMA_DYNAMIC:
+    case MSP2_SCHEMA_VALUE_READ:
+    case MSP2_SCHEMA_VALUE_WRITE:
+    case MSP2_SCHEMA_COMMIT:
+    case MSP2_SCHEMA_WRITE_STATUS:
+        return crsfSchemaProcessCommand(cmdMSP, src, dst);
+
 #ifdef USE_RPM_FILTER
     case MSP_RPM_FILTER_V2:
         if (sbufBytesRemaining(src) == 1) {
