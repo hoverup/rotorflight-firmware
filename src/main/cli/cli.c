@@ -1625,13 +1625,13 @@ static void cliSerialPassthrough(const char *cmdName, char *cmdline)
 
     cliPrintLinef("Forwarding, power cycle %sto exit.", resetMessage);
 
-    if ((ports[1].id == SERIAL_PORT_USB_VCP) && (port1ResetOnDtr
-#ifdef USE_PINIO
-        || port1PinioDtr
-#endif /* USE_PINIO */
-        )) {
-        // Register control line state callback
-        serialSetCtrlLineStateCb(ports[0].port, cbCtrlLine, (void *)(intptr_t)(port1PinioDtr));
+    if (ports[1].id == SERIAL_PORT_USB_VCP) {
+        // Register control line state callback on the port the operator's DTR
+        // actually arrives on, which is ports[1] -- the USB VCP this branch has
+        // just tested for. Registering it on ports[0], the bridged UART, was a
+        // silent no-op. Unconditionally registering it on USB VCP ensures DTR
+        // drop always triggers systemResetHard() to exit passthrough cleanly.
+        serialSetCtrlLineStateCb(ports[1].port, cbCtrlLine, (void *)(intptr_t)(port1PinioDtr));
     }
 
 // XXX Review ESC pass through under refactored motor handling
@@ -1660,6 +1660,10 @@ static void cliSerialPassthrough(const char *cmdName, char *cmdline)
 #endif
 
     serialPassthrough(ports[0].port, ports[1].port, NULL, NULL);
+
+    if (ports[1].id == SERIAL_PORT_USB_VCP) {
+        serialSetCtrlLineStateCb(ports[1].port, NULL, NULL);
+    }
 }
 #endif
 
